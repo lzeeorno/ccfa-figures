@@ -32,13 +32,14 @@ function openImage(r){
   by('large').src=encodeURI(r.path); by('large').alt=r.title
   by('detail').textContent=r.layout+'　'+r.tags.join(' · ')
   by('palette').replaceChildren()
+  if(r.colors?.length)element('strong',r.sampled?'像素采样近似色':'参考色',by('palette'))
   for(const color of r.colors||[])element('span',color,by('palette')).style.borderColor=color
   by('file').href=encodeURI(r.path);by('raw').href='原始截图/'+encodeURIComponent(r.source)
   by('zoom').showModal()
 }
 function draw(){
  const words=by('q').value.toLowerCase().trim().split(/\s+/), t=by('topic').value, k=by('role').value
- const items=rows.filter(r=>(!t||r.task===t)&&(!k||k===r.role)&&(!r.same||by('similar').checked||words.includes(r.id))&&words.every(w=>JSON.stringify(r).toLowerCase().includes(w)))
+ const items=rows.filter(r=>(!t||r.task===t)&&(!k||k===r.role||r.also_roles?.includes(k))&&(!r.same||by('similar').checked||words.includes(r.id))&&words.every(w=>JSON.stringify(r).toLowerCase().includes(w)))
  by('count').textContent='当前匹配 '+items.length+' 项'
  by('empty').hidden=items.length!==0;by('grid').replaceChildren()
  for(const r of items){

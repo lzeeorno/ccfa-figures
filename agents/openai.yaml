@@ -1,0 +1,4 @@
+interface:
+  display_name: "CCF A 科研图表库"
+  short_description: "按研究任务归档论文截图，用近邻图表风格绘制论文插图和实验表格"
+  default_prompt: "用 $ccfa-figures 根据我的论文和实验结果检索相似素材，生成可编辑图表并核对数值。"
