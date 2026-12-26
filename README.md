@@ -4,7 +4,7 @@
 
 ## 在另一台电脑安装
 
-这是私有仓库，需用有权限的 GitHub 账号。可以直接告诉另一台电脑上的 Codex：
+这是公开仓库，无需登录 GitHub 即可下载。你可以把下面这段话发给另一台电脑上的 Codex。
 
 > 请从 https://github.com/lzeeorno/ccfa-figures 克隆并安装同名 Skill，依照 README 初始化目录和绘图依赖，检查图库及近邻检索是否可用。已有安装时直接更新，保留本地改动。
 
