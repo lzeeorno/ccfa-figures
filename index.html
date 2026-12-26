@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>科研图表库 · CCF A</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#162b34;font:15px/1.6 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif}header,main{max-width:1580px;margin:auto;padding:0 4vw}header{padding-top:36px}h1{font:600 34px/1.4 Georgia,serif;margin:0 0 6px}h1 span{font-size:18px;letter-spacing:2px;color:#277364;margin-left:14px}p{margin:6px 0 12px}nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:24px 0 14px}input,select,button{font:inherit;color:inherit;background:white;border:1px solid #cfd5cf;border-radius:6px;padding:9px 12px}input[type=search]{flex:1;min-width:225px}button,select{cursor:pointer}button:hover,button:focus-visible{border-color:#317868}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(365px,100%),1fr));gap:18px;padding-bottom:50px}#count{color:#526967;margin:16px 0}article{background:white;border:1px solid #e0e3de;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}article:hover{box-shadow:0 3px 15px #224e4210;border-color:#9caea6}article button{padding:14px;border:0;display:block;width:100%;border-bottom:1px solid #eee;cursor:zoom-in;border-radius:0}article img{width:100%;height:220px;object-fit:contain;display:block}section{padding:16px 20px;flex:1;display:flex;flex-direction:column}small{color:#347261;font-weight:600;font-size:13px}h2{font-size:17px;margin:6px 0 2px}section p{color:#55656b;font-size:14px}footer{margin-top:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:#68757b;flex-wrap:wrap}a{color:#246959}footer span{margin-right:auto}dialog{width:min(1440px,96vw);border:0;border-radius:12px;padding:20px;color:inherit}dialog::backdrop{background:#0e1e28b5}dialog img{display:block;width:100%;height:62vh;object-fit:contain}dialog button{float:right}#palette{display:flex;flex-wrap:wrap;gap:12px;font:13px monospace;margin:12px 0}#palette span{border-top:15px solid;padding:4px}label{font-size:14px}#empty{margin-bottom:30px}
+</style>
+<header>
+<h1>科研图表库<span>CCF A</span></h1>
+<p id="summary"></p>
+<nav><input type="search" id="q" placeholder="搜论文、指标、风格或编号，如 PSNR、勾选、1749" aria-label="搜索">
+<select id="topic" aria-label="研究方向"><option value="">全部研究方向</option></select>
+<select id="role" aria-label="图表类型"><option value="">全部图表</option></select>
+<label><input id="similar" type="checkbox">显示相近截图</label>
+<button id="clear">重置</button></nav>
+<div id="count" aria-live="polite"></div>
+</header>
+<main><div id="grid"></div><p hidden id="empty">未找到匹配项。可以取消方向筛选，查找同用途的图表。</p></main>
+<dialog id="zoom"><button id="close">关闭</button><h2 id="heading"></h2><img id="large" alt=""><p id="detail"></p><div id="palette"></div><a id="file" target="_blank">打开分类图</a>　<a id="raw" target="_blank">查看原始截图</a></dialog>
+<script src="catalog.js"></script>
+<script>
+const by=id=>document.getElementById(id), rows=window.CCFA
+const labels={framework:'图 · 模型方法框架图',mechanism:'图 · 机制图',analysis:'图 · 其他与分析',main:'表 · 主结果对比',ablation:'表 · 组件消融与替换',transfer:'表 · 泛化性实验',other:'表 · 其他'}
+const topics=[...new Set(rows.map(r=>r.task))].sort((a,b)=>a.localeCompare(b,'zh-CN'))
+by('summary').textContent=topics.length+' 个有素材的研究方向　/　'+new Set(rows.map(r=>r.source)).size+' 张原始截图　/　'+rows.length+' 个分类条目'
+for(const t of topics)by('topic').add(new Option(t,t))
+for(const [key,t] of Object.entries(labels))by('role').add(new Option(t,key))
+function element(tag,text,parent){let n=document.createElement(tag); n.textContent=text; parent.append(n);return n}
+function openImage(r){
+  by('heading').textContent=r.id+'　'+r.title
+  by('large').src=encodeURI(r.path); by('large').alt=r.title
+  by('detail').textContent=r.layout+'　'+r.tags.join(' · ')
+  by('palette').replaceChildren()
+  for(const color of r.colors||[])element('span',color,by('palette')).style.borderColor=color
+  by('file').href=encodeURI(r.path);by('raw').href='原始截图/'+encodeURIComponent(r.source)
+  by('zoom').showModal()
+}
+function draw(){
+ const words=by('q').value.toLowerCase().trim().split(/\s+/), t=by('topic').value, k=by('role').value
+ const items=rows.filter(r=>(!t||r.task===t)&&(!k||k===r.role)&&(!r.same||by('similar').checked||words.includes(r.id))&&words.every(w=>JSON.stringify(r).toLowerCase().includes(w)))
+ by('count').textContent='当前匹配 '+items.length+' 项'
+ by('empty').hidden=items.length!==0;by('grid').replaceChildren()
+ for(const r of items){
+   let a=element('article','',by('grid')), b=element('button','',a), im=element('img','',b)
+   im.alt=r.title; im.loading='lazy'; im.src=encodeURI(r.path); b.onclick=()=>openImage(r)
+   const s=element('section','',a)
+   element('small',r.task+'　/　'+labels[r.role],s)
+   element('h2',r.title,s);element('p',r.layout,s)
+   let f=element('footer','',s)
+   element('span',r.id+'　'+(r.work||'来源待核'),f)
+   let link=element('a','查看原图',f);link.href='原始截图/'+encodeURIComponent(r.source);link.target='_blank'
+ }
+}
+for(const key of ['q','topic','role','similar'])by(key).oninput=draw
+by('close').onclick=()=>by('zoom').close()
+by('clear').onclick=()=>{for(const key of ['q','topic','role'])by(key).value='';by('similar').checked=false;draw()}
+draw()
+</script>
+</html>
